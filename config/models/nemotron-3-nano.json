@@ -1,0 +1,9 @@
+{
+  "30b": {
+    "q4_k_m": {
+      "repo": "unsloth/Nemotron-3-Nano-30B-A3B-GGUF",
+      "tokenizer": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+      "file": ["Nemotron-3-Nano-30B-A3B-Q4_K_M.gguf"]
+    }
+  }
+}

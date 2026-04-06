@@ -1,0 +1,16 @@
+{
+  "7b": {
+    "q8_0": {
+      "repo": "unsloth/Olmo-3-7B-Instruct-GGUF",
+      "tokenizer": "allenai/Olmo-3-7B-Instruct",
+      "file": ["Olmo-3-7B-Instruct-Q8_0.gguf"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    },
+    "q4_k_m": {
+      "repo": "unsloth/Olmo-3-7B-Instruct-GGUF",
+      "tokenizer": "allenai/Olmo-3-7B-Instruct",
+      "file": ["Olmo-3-7B-Instruct-Q4_K_M.gguf"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    }
+  }
+}

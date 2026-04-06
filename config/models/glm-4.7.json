@@ -1,0 +1,14 @@
+{
+  "flash": {
+    "q8_0": {
+      "repo": "bartowski/zai-org_GLM-4.7-Flash-GGUF",
+      "tokenizer": "zai-org/GLM-4.7-Flash",
+      "file": ["zai-org_GLM-4.7-Flash-Q8_0.gguf"]
+    },
+    "q4_k_m": {
+      "repo": "bartowski/zai-org_GLM-4.7-Flash-GGUF",
+      "tokenizer": "zai-org/GLM-4.7-Flash",
+      "file": ["zai-org_GLM-4.7-Flash-Q4_K_M.gguf"]
+    }
+  }
+}

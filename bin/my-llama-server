@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Run llama-server with sane defaults.
+#
+# Usage:
+#   my-llama-server <model> [extra llama-server args...]
+#   my-llama-server qwen3:14b-q8_0
+#   my-llama-server qwen3:14b-q8_0 --port 8081 -np 4
+#
+# Env vars:
+#   GGUF_DIR        Model storage dir           (default: ~/gguf_models)
+#   GPU_LAYERS      GPU layers to offload       (default: -1 = full GPU)
+#   CONTEXT         Context window size         (default: 8192)
+#   PORT            Server port                 (default: 8033)
+#   PYTHON          Python interpreter          (default: python3)
+#   AUTO_PULL       Download if missing         (default: true)
+#   BRAVE_API_KEY   Brave Search API key        (starts brave MCP server when set)
+#   BRAVE_MCP_PORT  Brave MCP server HTTP port  (default: 8000)
+#   NO_BRAVE_MCP    Set to any value to disable brave MCP server
+
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+GGUF_DIR="${GGUF_DIR:-$HOME/gguf_models}"
+GPU_LAYERS="${GPU_LAYERS:--1}"
+CONTEXT="${CONTEXT:-20000}"
+PORT="${PORT:-8033}"
+HOST="${HOST:-0.0.0.0}"
+PYTHON="${PYTHON:-python3}"
+AUTO_PULL="${AUTO_PULL:-true}"
+BRAVE_MCP_PORT="${BRAVE_MCP_PORT:-9278}"
+
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+    echo "Usage: my-llama-server <model> [llama-server args...]"
+    echo ""
+    echo "Options (env vars or flags):"
+    echo "  --gguf_dir=PATH      Model storage dir   (env: GGUF_DIR, default: ~/gguf_models)"
+    echo "  --gpu_layers=N       GPU layers          (env: GPU_LAYERS, default: -1)"
+    echo "  --context=N          Context size        (env: CONTEXT, default: 8192)"
+    echo "  --port=N             Server port         (env: PORT, default: 8033)"
+    echo "  --no-auto-pull       Fail if model not cached locally"
+    echo "  --no-brave-mcp       Disable Brave Search MCP server"
+    echo "  --brave-mcp-port=N   Brave MCP port      (env: BRAVE_MCP_PORT, default: 9278)"
+    echo "  All other args are forwarded to llama-server."
+    echo ""
+    echo "Brave Search MCP:"
+    echo "  Set BRAVE_API_KEY to auto-start the Brave Search MCP server alongside llama-server."
+    echo "  It runs on port \$BRAVE_MCP_PORT (default: 9278), the MCP proxy is enabled, and"
+    echo "  the server is pre-configured in the web UI via config/webui-config.json."
+    echo ""
+    echo "Known models:"
+    "$PYTHON" "$REPO_DIR/llama_model.py" list
+    exit 0
+fi
+
+MODEL_NAME="$1"
+shift
+
+PASSTHROUGH=()
+for arg in "$@"; do
+    case $arg in
+        --gguf_dir=*)   GGUF_DIR="${arg#*=}" ;;
+        --gpu_layers=*) GPU_LAYERS="${arg#*=}" ;;
+        --context=*)    CONTEXT="${arg#*=}" ;;
+        --port=*)       PORT="${arg#*=}" ;;
+        --host=*)          HOST="${arg#*=}" ;;
+        --no-auto-pull)    AUTO_PULL="false" ;;
+        --no-brave-mcp)    NO_BRAVE_MCP="true" ;;
+        --brave-mcp-port=*) BRAVE_MCP_PORT="${arg#*=}" ;;
+        *)                 PASSTHROUGH+=("$arg") ;;
+    esac
+done
+
+MODEL_PATH=$("$PYTHON" "$REPO_DIR/llama_model.py" path "$MODEL_NAME" "$GGUF_DIR")
+
+if [[ ! -f "$MODEL_PATH" ]]; then
+    if [[ "$AUTO_PULL" == "true" ]]; then
+        echo "Model not found locally, pulling: $MODEL_NAME"
+        "$PYTHON" "$REPO_DIR/llama_model.py" pull "$MODEL_NAME" "$GGUF_DIR"
+    else
+        echo "ERROR: model not found: $MODEL_PATH"
+        echo "Run: my-llama-pull $MODEL_NAME"
+        exit 1
+    fi
+fi
+
+EXTRA_ARGS_STR=$("$PYTHON" "$REPO_DIR/llama_model.py" info "$MODEL_NAME" "$GGUF_DIR" extra_server_args 2>/dev/null || echo "")
+EXTRA_ARGS=()
+if [[ -n "$EXTRA_ARGS_STR" ]]; then
+    read -ra EXTRA_ARGS <<< "$EXTRA_ARGS_STR"
+fi
+
+LOCAL_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1)
+LOCAL_IP="${LOCAL_IP:-<your-ip>}"
+
+# ── Brave Search MCP server ──────────────────────────────────────────────────
+BRAVE_MCP_PID=""
+MCP_PROXY_FLAG=""
+WEBUI_CONFIG_FLAG=""
+
+if [[ -z "${NO_BRAVE_MCP:-}" && -n "${BRAVE_API_KEY:-}" ]]; then
+    if ! command -v npx &>/dev/null; then
+        echo "WARNING: BRAVE_API_KEY is set but npx is not found — skipping Brave MCP server."
+    else
+        echo "Starting Brave Search MCP server on port $BRAVE_MCP_PORT..."
+        BRAVE_API_KEY="$BRAVE_API_KEY" \
+        BRAVE_MCP_TRANSPORT=http \
+        BRAVE_MCP_PORT="$BRAVE_MCP_PORT" \
+            npx -y @brave/brave-search-mcp-server &
+        BRAVE_MCP_PID=$!
+        MCP_PROXY_FLAG="--webui-mcp-proxy"
+        WEBUI_CONFIG_FLAG="--webui-config-file $REPO_DIR/config/webui-config.json"
+    fi
+elif [[ -z "${NO_BRAVE_MCP:-}" && -z "${BRAVE_API_KEY:-}" ]]; then
+    echo "NOTE: Set BRAVE_API_KEY to enable the Brave Search MCP server."
+fi
+
+cleanup() {
+    if [[ -n "$BRAVE_MCP_PID" ]]; then
+        kill "$BRAVE_MCP_PID" 2>/dev/null || true
+    fi
+}
+trap cleanup EXIT INT TERM
+# ─────────────────────────────────────────────────────────────────────────────
+
+echo "Model:   $MODEL_NAME"
+echo "File:    $MODEL_PATH"
+echo "Host:    $HOST  Port: $PORT  Context: $CONTEXT  GPU: $GPU_LAYERS layers"
+[[ ${#EXTRA_ARGS[@]} -gt 0 ]] && echo "Extra:   ${EXTRA_ARGS[*]}"
+echo "---"
+echo "Web UI:  http://$LOCAL_IP:$PORT"
+echo "API:     http://$LOCAL_IP:$PORT/v1"
+if [[ -n "$BRAVE_MCP_PID" ]]; then
+    echo "Brave MCP (HTTP):  http://localhost:$BRAVE_MCP_PORT/mcp  (pre-configured in web UI)"
+fi
+echo "---"
+
+llama-server \
+    -m "$MODEL_PATH" \
+    -c "$CONTEXT" \
+    --host "$HOST" \
+    --port "$PORT" \
+    -ngl "$GPU_LAYERS" \
+    ${MCP_PROXY_FLAG} \
+    ${WEBUI_CONFIG_FLAG} \
+    "${EXTRA_ARGS[@]}" \
+    "${PASSTHROUGH[@]}"

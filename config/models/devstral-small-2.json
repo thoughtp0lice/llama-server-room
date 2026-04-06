@@ -1,0 +1,14 @@
+{
+  "24b": {
+    "q4_k_m": {
+      "repo": "bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF",
+      "tokenizer": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+      "file": ["mistralai_Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf"]
+    },
+    "q8_0": {
+      "repo": "bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF",
+      "tokenizer": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+      "file": ["mistralai_Devstral-Small-2-24B-Instruct-2512-Q8_0.gguf"]
+    }
+  }
+}

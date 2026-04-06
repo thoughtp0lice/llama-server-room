@@ -1,0 +1,44 @@
+{
+  "32b.instruct.sft": {
+    "q8_0": {
+      "repo": "n/a",
+      "tokenizer": "allenai/Olmo-3.1-32B-Instruct-SFT",
+      "file": ["n/a"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    },
+    "q4_k_m": {
+      "repo": "n/a",
+      "tokenizer": "allenai/Olmo-3.1-32B-Instruct-SFT",
+      "file": ["n/a"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    }
+  },
+  "32b.instruct.dpo": {
+    "q8_0": {
+      "repo": "n/a",
+      "tokenizer": "allenai/Olmo-3.1-32B-Instruct-DPO",
+      "file": ["n/a"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    },
+    "q4_k_m": {
+      "repo": "n/a",
+      "tokenizer": "allenai/Olmo-3.1-32B-Instruct-DPO",
+      "file": ["n/a"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    }
+  },
+  "32b.instruct": {
+    "q8_0": {
+      "repo": "n/a",
+      "tokenizer": "allenai/Olmo-3.1-32B-Instruct",
+      "file": ["n/a"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    },
+    "q4_k_m": {
+      "repo": "bartowski/allenai_Olmo-3.1-32B-Instruct-GGUF",
+      "tokenizer": "allenai/Olmo-3.1-32B-Instruct",
+      "file": ["allenai_Olmo-3.1-32B-Instruct-Q4_K_M.gguf"],
+      "extra_server_args": "--no-jinja --chat-template chatml"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Run llama-cli directly (no server) with sane defaults.
+#
+# Usage:
+#   my-llama-cli <model> [--prompt="..."] [extra llama-cli args...]
+#   my-llama-cli <model>                     Interactive chat (default)
+#   my-llama-cli <model> --prompt="Hello"    Single prompt, non-interactive
+#
+# Env vars:
+#   GGUF_DIR      Model storage dir       (default: ~/gguf_models)
+#   GPU_LAYERS    GPU layers to offload   (default: 99 = full GPU)
+#   CONTEXT       Context window size     (default: 4096)
+#   PYTHON        Python interpreter      (default: python3)
+#   AUTO_PULL     Download if missing     (default: true)
+
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+GGUF_DIR="${GGUF_DIR:-$HOME/gguf_models}"
+GPU_LAYERS="${GPU_LAYERS:-99}"
+CONTEXT="${CONTEXT:-4096}"
+PYTHON="${PYTHON:-python3}"
+AUTO_PULL="${AUTO_PULL:-true}"
+
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+    echo "Usage: my-llama-cli <model> [--prompt=\"...\"] [llama-cli args...]"
+    echo ""
+    echo "Options:"
+    echo "  --gguf_dir=PATH    Model storage dir  (env: GGUF_DIR, default: ~/gguf_models)"
+    echo "  --gpu_layers=N     GPU layers         (env: GPU_LAYERS, default: 99)"
+    echo "  --context=N        Context size       (env: CONTEXT, default: 4096)"
+    echo "  --no-auto-pull     Fail if model not cached locally"
+    echo "  -p \"...\"           Single prompt (non-interactive if no chat template or use with --no-conversation)"
+    echo "  All other args are forwarded to llama-cli."
+    echo ""
+    echo "Known models:"
+    "$PYTHON" "$REPO_DIR/llama_model.py" list
+    exit 0
+fi
+
+MODEL_NAME="$1"
+shift
+
+# Collect remaining args, pull out ones we handle
+PASSTHROUGH=()
+for arg in "$@"; do
+    case $arg in
+        --gguf_dir=*)   GGUF_DIR="${arg#*=}" ;;
+        --gpu_layers=*) GPU_LAYERS="${arg#*=}" ;;
+        --context=*)    CONTEXT="${arg#*=}" ;;
+        --no-auto-pull) AUTO_PULL="false" ;;
+        *)              PASSTHROUGH+=("$arg") ;;
+    esac
+done
+
+# Resolve model path
+MODEL_PATH=$("$PYTHON" "$REPO_DIR/llama_model.py" path "$MODEL_NAME" "$GGUF_DIR")
+
+# Auto-pull if missing
+if [[ ! -f "$MODEL_PATH" ]]; then
+    if [[ "$AUTO_PULL" == "true" ]]; then
+        echo "Model not found locally, pulling: $MODEL_NAME"
+        "$PYTHON" "$REPO_DIR/llama_model.py" pull "$MODEL_NAME" "$GGUF_DIR"
+    else
+        echo "ERROR: model not found: $MODEL_PATH"
+        echo "Run: my-llama-pull $MODEL_NAME"
+        exit 1
+    fi
+fi
+
+# Build extra CLI args from model config (e.g. --chat-template)
+EXTRA_ARGS_STR=$("$PYTHON" "$REPO_DIR/llama_model.py" info "$MODEL_NAME" "$GGUF_DIR" extra_server_args 2>/dev/null || echo "")
+EXTRA_ARGS=()
+if [[ -n "$EXTRA_ARGS_STR" ]]; then
+    read -ra EXTRA_ARGS <<< "$EXTRA_ARGS_STR"
+fi
+
+echo "Model:   $MODEL_NAME"
+echo "File:    $MODEL_PATH"
+echo "Context: $CONTEXT  GPU: $GPU_LAYERS layers"
+[[ ${#EXTRA_ARGS[@]} -gt 0 ]] && echo "Extra:   ${EXTRA_ARGS[*]}"
+echo "---"
+
+exec llama-cli \
+    -m "$MODEL_PATH" \
+    -c "$CONTEXT" \
+    -ngl "$GPU_LAYERS" \
+    "${EXTRA_ARGS[@]}" \
+    "${PASSTHROUGH[@]}"

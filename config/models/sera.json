@@ -1,0 +1,26 @@
+{
+  "32b": {
+    "q4_k_m": {
+      "repo": "mradermacher/SERA-32B-GGUF",
+      "tokenizer": "allenai/SERA-8B",
+      "file": ["SERA-32B.Q4_K_M.gguf"]
+    },
+    "q8_0": {
+      "repo": "mradermacher/SERA-32B-GGUF",
+      "tokenizer": "allenai/SERA-8B",
+      "file": ["SERA-32B.Q8_0.gguf"]
+    }
+  },
+  "14b": {
+    "q4_k_m": {
+      "repo": "n/a",
+      "tokenizer": "allenai/SERA-14B",
+      "file": ["n/a"]
+    },
+    "q8_0": {
+      "repo": "n/a",
+      "tokenizer": "allenai/SERA-14B",
+      "file": ["n/a"]
+    }
+  }
+}

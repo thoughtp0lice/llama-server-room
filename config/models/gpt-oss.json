@@ -1,0 +1,36 @@
+{
+  "120b": {
+    "q8_0": {
+      "repo": "bartowski/openai_gpt-oss-120b-GGUF",
+      "tokenizer": "openai/gpt-oss-20b",
+      "file": [
+        "openai_gpt-oss-120b-Q8_0/openai_gpt-oss-120b-Q8_0-00001-of-00002.gguf",
+        "openai_gpt-oss-120b-Q8_0/openai_gpt-oss-120b-Q8_0-00002-of-00002.gguf"
+      ],
+      "end_thinking_token": "<|channel|>final<|message|>"
+    },
+    "q4_k_m": {
+      "repo": "bartowski/openai_gpt-oss-120b-GGUF",
+      "tokenizer": "openai/gpt-oss-20b",
+      "file": [
+        "openai_gpt-oss-120b-Q4_K_M/openai_gpt-oss-120b-Q4_K_M-00001-of-00002.gguf",
+        "openai_gpt-oss-120b-Q4_K_M/openai_gpt-oss-120b-Q4_K_M-00002-of-00002.gguf"
+      ],
+      "end_thinking_token": "<|channel|>final<|message|>"
+    }
+  },
+  "20b": {
+    "q8_0": {
+      "repo": "bartowski/openai_gpt-oss-20b-GGUF",
+      "tokenizer": "openai/gpt-oss-20b",
+      "file": ["openai_gpt-oss-20b-Q8_0.gguf"],
+      "end_thinking_token": "<|channel|>final<|message|>"
+    },
+    "q4_k_m": {
+      "repo": "bartowski/openai_gpt-oss-20b-GGUF",
+      "tokenizer": "openai/gpt-oss-20b",
+      "file": ["openai_gpt-oss-20b-Q4_K_M.gguf"],
+      "end_thinking_token": "<|channel|>final<|message|>"
+    }
+  }
+}

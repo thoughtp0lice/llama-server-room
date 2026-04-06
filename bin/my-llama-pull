@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Download a model GGUF from HuggingFace.
+#
+# Usage:
+#   my-llama-pull <model>
+#   my-llama-pull qwen3:14b-q8_0
+#   my-llama-pull qwen3:14b-q8_0 --gguf_dir=/data/gguf
+#
+# Env vars:
+#   GGUF_DIR   Where to store models  (default: ~/gguf_models)
+#   PYTHON     Python interpreter     (default: python3)
+
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+GGUF_DIR="${GGUF_DIR:-$HOME/gguf_models}"
+PYTHON="${PYTHON:-python3}"
+
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+    echo "Usage: my-llama-pull <model> [--gguf_dir=PATH]"
+    echo ""
+    echo "Known models:"
+    "$PYTHON" "$REPO_DIR/llama_model.py" list
+    exit 0
+fi
+
+MODEL_NAME="$1"
+shift
+
+for arg in "$@"; do
+    case $arg in
+        --gguf_dir=*) GGUF_DIR="${arg#*=}" ;;
+    esac
+done
+
+exec "$PYTHON" "$REPO_DIR/llama_model.py" pull "$MODEL_NAME" "$GGUF_DIR"

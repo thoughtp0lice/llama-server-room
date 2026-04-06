@@ -1,0 +1,9 @@
+{
+  "32b": {
+    "q4_k_m": {
+      "repo": "unsloth/granite-4.0-h-small-GGUF",
+      "tokenizer": "ibm-granite/granite-4.0-h-small",
+      "file": ["granite-4.0-h-small-Q4_K_M.gguf"]
+    }
+  }
+}

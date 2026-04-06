@@ -1,0 +1,9 @@
+{
+  "14b": {
+    "q8_0": {
+      "repo": "microsoft/phi-4-gguf",
+      "tokenizer": "microsoft/phi-4",
+      "file": ["phi-4-Q8_0.gguf"]
+    }
+  }
+}

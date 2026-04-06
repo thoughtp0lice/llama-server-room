@@ -1,0 +1,3 @@
+{
+  "mcpServers": "[{\"id\":\"brave-search\",\"enabled\":true,\"url\":\"http://localhost:9278/mcp\",\"name\":\"Brave Search\",\"requestTimeoutSeconds\":30,\"useProxy\":true}]"
+}
