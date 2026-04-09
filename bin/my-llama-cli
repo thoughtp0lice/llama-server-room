@@ -17,7 +17,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 GGUF_DIR="${GGUF_DIR:-$HOME/gguf_models}"
-GPU_LAYERS="${GPU_LAYERS:-99}"
+GPU_LAYERS="${GPU_LAYERS:--1}"
 CONTEXT="${CONTEXT:-4096}"
 PYTHON="${PYTHON:-python3}"
 AUTO_PULL="${AUTO_PULL:-true}"
